@@ -1,0 +1,16 @@
+[Unit]
+Description=Hermes Real-Time Quant Event-Driven Engine
+After=network-online.target hermes-gateway.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__HOME__/hermes-event-engine
+ExecStart=__HOME__/skills_bot_ai/.venv/bin/python -m engine.main
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=5
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

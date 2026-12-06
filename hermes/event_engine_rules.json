@@ -1,0 +1,46 @@
+[
+  {
+    "id": "default_hl_funding_extreme_btc",
+    "kind": "stream_threshold",
+    "enabled": true,
+    "tier": 1,
+    "cooldown_seconds": 3600,
+    "one_shot": false,
+    "note": "BTC Hyperliquid funding APR extreme (>+35% or <-35%)",
+    "family": "funding_extreme",
+    "source": "hyperliquid",
+    "symbol": "BTC",
+    "field": "funding_apr",
+    "op": "abs_gt",
+    "value": 35.0,
+    "hysteresis_pct": 10.0,
+    "hold_seconds": 30
+  },
+  {
+    "id": "default_oil_hmm_regime_shift",
+    "kind": "cli_probe",
+    "enabled": true,
+    "tier": 2,
+    "cooldown_seconds": 3600,
+    "one_shot": false,
+    "note": "Wake Hermes when joint WTI+Brent HMM regime shifts",
+    "family": "oil_regime",
+    "script": "tools/oil_hmm_cli.py",
+    "args": [
+      "regime",
+      "--instrument",
+      "joint",
+      "--interval",
+      "1d",
+      "--range",
+      "2y",
+      "--format",
+      "compact"
+    ],
+    "interval_seconds": 1800,
+    "market_hours_only": false,
+    "extract_path": "current.regime_label",
+    "trigger_mode": "on_change",
+    "symbol": "WTI_BRENT"
+  }
+]

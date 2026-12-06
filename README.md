@@ -8,9 +8,10 @@ Backup konfigurasi dan skrip migrasi sekali jalan (*one-shot*) untuk memindahkan
 - Kredensial sensitif + memori OpenViking dikemas terpisah dalam arsip terenkripsi **AES-256-CBC + PBKDF2** via `./scripts/secrets-bundle.sh` untuk dipindah lewat `scp`.
 
 ## Isi Repository
-- `hermes/`: template `config.yaml.tmpl`, `SOUL.md`, `memories/{MEMORY.md,USER.md}`, `cron/jobs.json.tmpl`, `plugins/install-metadata.json`, `scripts/` (`skills_repo_diff.py`, watcher cron), `guardian/`, dan custom local skills (`quant/*`, `skills-repo-maintenance`, `openviking-memory-maintenance`, `svg-dashboard-rendering`, `repo-onboarding`).
+- `hermes/`: template `config.yaml.tmpl`, `SOUL.md`, `memories/{MEMORY.md,USER.md}`, `cron/jobs.json.tmpl`, `event_engine_rules.json`, `plugins/install-metadata.json`, `scripts/` (`skills_repo_diff.py`, watcher cron), `guardian/`, dan custom local skills (`quant/*` termasuk `realtime-event-engine`, `skills-repo-maintenance`, `openviking-memory-maintenance`, `svg-dashboard-rendering`, `repo-onboarding`).
+- `hermes-event-engine/`: real-time event-driven engine (`engine/*`, `event_engine_mcp.py`, `event_engine_cli.py`, `tests/test_event_engine.py`) yang terhubung ke Hermes Native Webhook (`127.0.0.1:8644`, HMAC-SHA256 V2 via `WEBHOOK_*`) dan quick command `/events`.
 - `overlay/skills_bot_ai/`: file modifikasi & custom tools/references/scripts lokal di `~/skills_bot_ai` (`credit_spread_cli.py`, `ticker_level_map.py`, `iv_levels.py`, `level_alert.py`, `second_order_greeks.py`, dll.).
-- `templates/`: template `.env` & config OpenViking + unit systemd user (`hermes-gateway.service`, `openviking.service`, `aruna-guardian.{service,timer}`).
+- `templates/`: template `.env` (termasuk `WEBHOOK_*`) & config OpenViking + unit systemd user (`hermes-gateway.service`, `hermes-event-engine.service`, `openviking.service`, `aruna-guardian.{service,timer}`).
 - `backup.sh`, `restore.sh`, `verify.sh`, dan `scripts/{check-no-secrets.sh,secrets-bundle.sh}`.
 
 ---

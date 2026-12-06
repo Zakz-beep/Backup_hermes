@@ -4,6 +4,7 @@ set -euo pipefail
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 OV_HOME="${OV_HOME:-$HOME/.openviking}"
 SKILLS_REPO="${SKILLS_REPO:-$HOME/skills_bot_ai}"
+EVENT_ENGINE_DIR="${EVENT_ENGINE_DIR:-$HOME/hermes-event-engine}"
 
 if [[ -z "${XDG_RUNTIME_DIR:-}" ]]; then
   export XDG_RUNTIME_DIR="/run/user/$(id -u)"
@@ -33,6 +34,7 @@ done
 echo "=== 2. Systemd Services ==="
 systemctl --user is-active --quiet openviking.service && echo "  openviking.service: active" || { echo "ERROR: openviking.service not active" >&2; exit 1; }
 systemctl --user is-active --quiet hermes-gateway.service && echo "  hermes-gateway.service: active" || { echo "ERROR: hermes-gateway.service not active" >&2; exit 1; }
+systemctl --user is-active --quiet hermes-event-engine.service && echo "  hermes-event-engine.service: active" || { echo "ERROR: hermes-event-engine.service not active" >&2; exit 1; }
 echo "  aruna-guardian.timer: $(systemctl --user is-active aruna-guardian.timer || true)"
 
 echo "=== 3. OpenViking Health ==="
@@ -50,7 +52,7 @@ PY
 
 echo "=== 5. Hermes Quant Skills ==="
 SKILLS_OUT="$("$HOME/.local/bin/hermes" skills list 2>&1)"
-for req in quant-research-playbook quant-subagent-orchestration skills-repo-maintenance spx-sure-regime alpaca-options-quant; do
+for req in quant-research-playbook quant-subagent-orchestration skills-repo-maintenance spx-sure-regime alpaca-options-quant realtime-event-engine; do
   prefix="${req:0:18}"
   echo "$SKILLS_OUT" | grep -q "$prefix" || { echo "ERROR: missing skill $req" >&2; exit 1; }
   echo "  skill OK: $req"
@@ -61,9 +63,18 @@ echo "=== 6. skills_repo_diff.py + Quant Python Imports + Pytest ==="
 "$SKILLS_REPO/.venv/bin/python" -c "import matplotlib, cairosvg, pyarrow, statsmodels, sklearn, arch, duckdb; print('  quant imports OK')"
 (cd "$SKILLS_REPO" && .venv/bin/python -m pytest -q test_alpaca_options_quant.py test_skills_tools.py)
 
-echo "=== 7. MCP Server Handshake ==="
+echo "=== 7. MCP Server Handshakes & Realtime Event Engine ==="
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
   | "$SKILLS_REPO/.venv/bin/python" "$SKILLS_REPO/alpaca_options_mcp.py" \
   | grep -q "alpaca_options_full_analysis" && echo "  alpaca_options_mcp OK"
+
+if [[ -d "$EVENT_ENGINE_DIR" ]]; then
+  printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
+    | "$SKILLS_REPO/.venv/bin/python" "$EVENT_ENGINE_DIR/event_engine_mcp.py" \
+    | grep -q "event_rule_add" && echo "  event_engine_mcp OK"
+  "$SKILLS_REPO/.venv/bin/python" -m pytest -q "$EVENT_ENGINE_DIR/tests/test_event_engine.py"
+  curl -sf http://127.0.0.1:8644/health | grep -q '"ok"' && echo "  webhook :8644 OK"
+  curl -sf http://127.0.0.1:8645/health | grep -q '"ok"' && echo "  event_engine :8645 OK"
+fi
 
 echo "ALL_VERIFICATIONS_PASSED"

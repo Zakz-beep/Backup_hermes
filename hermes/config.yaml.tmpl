@@ -830,6 +830,67 @@ mcp_servers:
     timeout: 120
     connect_timeout: 30
     supports_parallel_tool_calls: false
+  event_engine:
+    command: __HOME__/skills_bot_ai/.venv/bin/python
+    args:
+      - __HOME__/hermes-event-engine/event_engine_mcp.py
+    enabled: true
+    timeout: 60
+    connect_timeout: 20
+    supports_parallel_tool_calls: false
+platforms:
+  webhook:
+    enabled: true
+    extra:
+      host: "127.0.0.1"
+      port: 8644
+      secret: "${WEBHOOK_SECRET}"
+      routes:
+        quant-fast-alert:
+          events: ["fast_alert"]
+          secret: "${WEBHOOK_SECRET}"
+          signature: generic
+          deliver: telegram
+          deliver_only: true
+          prompt: "{message}"
+        quant-confluence:
+          events: ["confluence"]
+          secret: "${WEBHOOK_SECRET}"
+          signature: generic
+          deliver: telegram
+          mirror_to_session: true
+          coalesce:
+            key: "{symbol}:{family}"
+            window_seconds: 20
+            max_wait_seconds: 90
+          skills: ["quant-research-playbook", "realtime-event-engine"]
+          prompt: |
+            [REALTIME EVENT — {family} | {symbol}]
+            {message}
+
+            Raw signal payload:
+            {__raw__}
+
+            Analisa singkat dan tajam untuk Alviansyah (format Telegram clean, tanpa tabel pipe / # / LaTeX, < 1500 char): konfirmasi konteks regime/level, risiko invalidasi, dan apakah perlu tindakan atau cukup pantau.
+        quant-regime-shock:
+          events: ["regime_shock"]
+          secret: "${WEBHOOK_SECRET}"
+          signature: generic
+          deliver: telegram
+          mirror_to_session: true
+          coalesce:
+            key: "regime:{family}"
+            window_seconds: 30
+            max_wait_seconds: 120
+          skills: ["quant-research-playbook", "quant-subagent-orchestration", "realtime-event-engine"]
+          prompt: |
+            [HIGH-SEVERITY REGIME SHOCK — {family} | {symbol}]
+            {message}
+
+            Raw signal payload:
+            {__raw__}
+
+            Gunakan quant-subagent-orchestration jika perlu fan-out paralel, lalu beri ringkasan tajam untuk Alviansyah (format Telegram clean, < 1800 char): dampak lintas aset, posisi gamma/regime terbaru, dan level kunci.
 quick_commands:
   macro:
     type: exec
@@ -852,3 +913,6 @@ quick_commands:
   repodiff:
     type: exec
     command: __HOME__/skills_bot_ai/.venv/bin/python __HOME__/.hermes/scripts/skills_repo_diff.py --fetch --format compact
+  events:
+    type: exec
+    command: __HOME__/skills_bot_ai/.venv/bin/python __HOME__/hermes-event-engine/event_engine_cli.py status --format compact

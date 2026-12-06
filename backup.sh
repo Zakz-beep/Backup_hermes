@@ -8,12 +8,13 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 OV_HOME="${OV_HOME:-$HOME/.openviking}"
 SKILLS_REPO="${SKILLS_REPO:-$HOME/skills_bot_ai}"
+EVENT_ENGINE_DIR="${EVENT_ENGINE_DIR:-$HOME/hermes-event-engine}"
 
 echo "[backup] Exporting sanitized snapshot into $ROOT_DIR ..."
 
 # Clean exported snapshot directories to mirror live state accurately
-rm -rf "$ROOT_DIR/hermes/skills" "$ROOT_DIR/hermes/guardian" "$ROOT_DIR/hermes/scripts" "$ROOT_DIR/overlay/skills_bot_ai"
-mkdir -p "$ROOT_DIR/hermes"/{memories,cron,plugins,scripts,guardian,skills} "$ROOT_DIR/openviking" "$ROOT_DIR/overlay/skills_bot_ai"
+rm -rf "$ROOT_DIR/hermes/skills" "$ROOT_DIR/hermes/guardian" "$ROOT_DIR/hermes/scripts" "$ROOT_DIR/overlay/skills_bot_ai" "$ROOT_DIR/hermes-event-engine"
+mkdir -p "$ROOT_DIR/hermes"/{memories,cron,plugins,scripts,guardian,skills} "$ROOT_DIR/openviking" "$ROOT_DIR/overlay/skills_bot_ai" "$ROOT_DIR/hermes-event-engine"
 
 # 1. Sanitize config.yaml, SOUL.md, memories, cron/jobs.json
 python3 - "$HOME" "$HERMES_HOME" "$ROOT_DIR" <<'PY'
@@ -132,6 +133,7 @@ CUSTOM_SKILLS=(
   "quant/credit-spread-regime"
   "quant/quant-research-playbook"
   "quant/quant-subagent-orchestration"
+  "quant/realtime-event-engine"
   "quant/ticker-level-map"
   "creative/svg-dashboard-rendering"
   "openviking-memory-maintenance"
@@ -195,6 +197,47 @@ for src in sorted(set(paths)):
         shutil.copy2(src, dst)
 print(f"[backup] Exported {len(set(paths))} overlay file(s) from skills_bot_ai")
 PY
+fi
+
+# 6b. Real-Time Event-Driven Engine source & sanitized event rules
+if [[ -d "$EVENT_ENGINE_DIR" ]]; then
+  python3 - "$EVENT_ENGINE_DIR" "$ROOT_DIR/hermes-event-engine" "$HOME" <<'PY'
+import pathlib
+import shutil
+import sys
+
+src_root = pathlib.Path(sys.argv[1])
+dst_root = pathlib.Path(sys.argv[2])
+home_dir = sys.argv[3]
+skip_parts = {"__pycache__", ".pytest_cache", ".venv", ".git"}
+skip_suffixes = {".pyc", ".db", ".db-wal", ".db-shm", ".log"}
+
+count = 0
+for src in sorted(src_root.rglob("*")):
+    if not src.is_file():
+        continue
+    if set(src.parts) & skip_parts or src.suffix in skip_suffixes or any(src.name.endswith(s) for s in (".db-wal", ".db-shm")):
+        continue
+    rel = src.relative_to(src_root)
+    dst = dst_root / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        txt = src.read_text(encoding="utf-8")
+        txt = txt.replace(home_dir, "__HOME__").replace("/home/administrator", "__HOME__")
+        dst.write_text(txt, encoding="utf-8")
+        shutil.copymode(src, dst)
+    except UnicodeDecodeError:
+        shutil.copy2(src, dst)
+    count += 1
+print(f"[backup] Exported {count} file(s) from hermes-event-engine")
+PY
+
+  if [[ -f "$EVENT_ENGINE_DIR/event_engine_cli.py" && -x "$SKILLS_REPO/.venv/bin/python" ]]; then
+    "$SKILLS_REPO/.venv/bin/python" "$EVENT_ENGINE_DIR/event_engine_cli.py" export-rules \
+      | sed -e "s|$HOME|__HOME__|g" -e "s|/home/administrator|__HOME__|g" \
+      > "$ROOT_DIR/hermes/event_engine_rules.json"
+    echo "[backup] Exported hermes/event_engine_rules.json"
+  fi
 fi
 
 # 7. Hard secret & personal-ID gate

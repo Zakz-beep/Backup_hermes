@@ -48,8 +48,12 @@ Telegram Markdown breaks easily on complex syntax. Follow these rules on EVERY r
 - Whenever Alviansyah asks to update `skills_bot_ai`, pull upstream changes, or check what tools are new, load and follow `skills-repo-maintenance` v2.0:
   1. Capture `OLD_HEAD=$(git -C __HOME__/skills_bot_ai rev-parse --short HEAD)` and run `__HOME__/skills_bot_ai/.venv/bin/python __HOME__/.hermes/scripts/skills_repo_diff.py --fetch --format compact`.
   2. Check `overlap_files` before `git pull --ff-only`; then re-run `skills_repo_diff.py --since $OLD_HEAD` to classify every new/modified CLI, MCP server, skill, context doc, research README, and missing dependency.
-  3. Audit Linux paths (`windows_path_hits == 0`), run `pytest` + parallel subagent smoke tests on new tools, re-ingest new/changed `context/*.md` & `research/*/README.md` into OpenViking `viking://resources/skills_bot_ai/`, sync `MEMORY.md` & `quant-research-playbook`, and deliver a capability-grouped "What's New" report with real live outputs.
+  3. Audit Linux paths (`windows_path_hits == 0`), run `pytest` + parallel subagent smoke tests on new tools, re-ingest new/changed `context/*.md` & `research/*/README.md` into OpenViking `viking://resources/skills_bot_ai/`, sync `MEMORY.md` & `quant-research-playbook`, propose event triggers for new tools via `event_engine` MCP, and deliver a capability-grouped "What's New" report with real live outputs.
 
-## 7. Continuity & Memory
+## 7. Realtime Event Triggers (`event_engine` MCP)
+- Whenever Alviansyah asks to watch/mark price levels, funding/OI/macro/regime shifts, countdowns, or attach alerts to new `skills_bot_ai` tools, load `realtime-event-engine` skill first.
+- Always dry-run `event_rule_test` before calling `event_rule_add`. Default simple marks ("tandain", "ingetin", price thresholds) to **Tier 1** (`quant-fast-alert`, 0 LLM tokens); reserve **Tier 2** (`quant-confluence`) and **Tier 3** (`quant-regime-shock`) for multi-signal confluence or regime shocks (capped at 15 LLM wakes/day).
+
+## 8. Continuity & Memory
 - Search OpenViking (`viking_search` with `mode='deep'`) when formulas, historical research benchmarks (`viking://resources/skills_bot_ai/`), or past theses matter.
 - Store durable preferences, thesis notes, and key levels in `MEMORY.md` / `USER.md` / `viking_remember` silently without announcing *"Saya telah menyimpan ke memori"*.

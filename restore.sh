@@ -8,6 +8,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 OV_HOME="${OV_HOME:-$HOME/.openviking}"
 SKILLS_REPO="${SKILLS_REPO:-$HOME/skills_bot_ai}"
+EVENT_ENGINE_DIR="${EVENT_ENGINE_DIR:-$HOME/hermes-event-engine}"
 
 SECRETS_BUNDLE=""
 SKIP_APT=0
@@ -171,7 +172,8 @@ fi
 run_cmd "$SKILLS_REPO/.venv/bin/pip" install --upgrade pip
 run_cmd "$SKILLS_REPO/.venv/bin/pip" install --upgrade \
   numpy pandas scipy requests pytest \
-  matplotlib cairosvg pyarrow statsmodels scikit-learn arch duckdb
+  matplotlib cairosvg pyarrow statsmodels scikit-learn arch duckdb \
+  websockets httpx
 
 echo "=== [5/8] Secrets & OpenViking Credentials ==="
 RESTORED_BUNDLE=0
@@ -189,6 +191,25 @@ else
     chmod 600 "$HERMES_HOME/.env" "$SKILLS_REPO/.env" "$OV_HOME/ov.conf" "$OV_HOME/ovcli.conf" "$OV_HOME/ovcli.conf.Akbar"
   else
     echo "[dry-run] install secret templates if missing"
+  fi
+fi
+
+# Ensure WEBHOOK_SECRET is populated for hermes-event-engine <-> gateway HMAC V2
+if [[ "$DRY_RUN" -eq 0 && -f "$HERMES_HOME/.env" ]]; then
+  if ! grep -qE '^WEBHOOK_SECRET=[0-9a-fA-F]{16,}' "$HERMES_HOME/.env"; then
+    NEW_WEBHOOK_SECRET="$(openssl rand -hex 32)"
+    if grep -qE '^WEBHOOK_SECRET=' "$HERMES_HOME/.env"; then
+      sed -i "s|^WEBHOOK_SECRET=.*|WEBHOOK_SECRET=$NEW_WEBHOOK_SECRET|" "$HERMES_HOME/.env"
+    else
+      {
+        echo ""
+        echo "WEBHOOK_ENABLED=true"
+        echo "WEBHOOK_HOST=127.0.0.1"
+        echo "WEBHOOK_PORT=8644"
+        echo "WEBHOOK_SECRET=$NEW_WEBHOOK_SECRET"
+      } >> "$HERMES_HOME/.env"
+    fi
+    chmod 600 "$HERMES_HOME/.env"
   fi
 fi
 
@@ -235,6 +256,21 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
     rel="${f#./}"
     render_file "$ROOT_DIR/hermes/skills/$rel" "$HERMES_HOME/skills/$rel"
   done
+
+  if [[ -d "$ROOT_DIR/hermes-event-engine" ]]; then
+    mkdir -p "$EVENT_ENGINE_DIR" "$HERMES_HOME/event_engine"
+    for f in $(cd "$ROOT_DIR/hermes-event-engine" && find . -type f); do
+      rel="${f#./}"
+      render_file "$ROOT_DIR/hermes-event-engine/$rel" "$EVENT_ENGINE_DIR/$rel"
+      [[ -x "$ROOT_DIR/hermes-event-engine/$rel" ]] && chmod +x "$EVENT_ENGINE_DIR/$rel"
+    done
+    if [[ -f "$ROOT_DIR/hermes/event_engine_rules.json" && ! -f "$HERMES_HOME/event_engine/events.db" ]]; then
+      render_file "$ROOT_DIR/hermes/event_engine_rules.json" "$HERMES_HOME/event_engine/initial_rules.json"
+      "$SKILLS_REPO/.venv/bin/python" "$EVENT_ENGINE_DIR/event_engine_cli.py" import-rules "$HERMES_HOME/event_engine/initial_rules.json"
+      rm -f "$HERMES_HOME/event_engine/initial_rules.json"
+      chmod 600 "$HERMES_HOME/event_engine/events.db"
+    fi
+  fi
 fi
 
 echo "=== [7/8] Install Systemd User Services & Bootstrap OpenViking ==="
@@ -243,6 +279,7 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
   mkdir -p "$UNIT_DIR"
   render_file "$ROOT_DIR/templates/systemd/openviking.service.tmpl" "$UNIT_DIR/openviking.service"
   render_file "$ROOT_DIR/templates/systemd/hermes-gateway.service.tmpl" "$UNIT_DIR/hermes-gateway.service"
+  render_file "$ROOT_DIR/templates/systemd/hermes-event-engine.service.tmpl" "$UNIT_DIR/hermes-event-engine.service"
   render_file "$ROOT_DIR/templates/systemd/aruna-guardian.service.tmpl" "$UNIT_DIR/aruna-guardian.service"
   render_file "$ROOT_DIR/templates/systemd/aruna-guardian.timer.tmpl" "$UNIT_DIR/aruna-guardian.timer"
 
@@ -262,7 +299,7 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
     echo "[ACTION REQUIRED] Placeholder secrets detected in ~/.hermes/.env or ~/.openviking/ov.conf."
     echo "Fill in your real API keys and tokens (or re-run with --secrets-bundle <file.tar.gz.enc>), then run:"
     echo "  systemctl --user daemon-reload"
-    echo "  systemctl --user enable --now openviking.service hermes-gateway.service aruna-guardian.timer"
+    echo "  systemctl --user enable --now openviking.service hermes-gateway.service hermes-event-engine.service aruna-guardian.timer"
     echo "  $ROOT_DIR/verify.sh"
     exit 0
   fi
@@ -297,7 +334,7 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
     "$HOME/.local/bin/ov" wait || true
   fi
 
-  systemctl --user enable --now aruna-guardian.timer hermes-gateway.service
+  systemctl --user enable --now aruna-guardian.timer hermes-gateway.service hermes-event-engine.service
   sleep 8
 fi
 

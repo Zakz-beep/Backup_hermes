@@ -70,6 +70,12 @@ Whenever `new_context_docs` or `modified_context_docs` is non-empty, index the n
 - For updated existing files (already at a target URI), remove the old resource URI first with `__HOME__/.local/bin/ov rm <uri>` (confirm exact URI via `ov tree viking://resources/skills_bot_ai`), then re-add with `--wait`, or add new `research/<study>/README.md` to `viking://resources/skills_bot_ai/research/<study>.md`.
 - Verify with `__HOME__/.local/bin/ov find "<new topic keywords>" --compact true`.
 
+### 5b. Propose Realtime Event Triggers for New Tools (`event_engine` MCP)
+Whenever `new_tools` is non-empty after a pull:
+1. Run `--help` + one live `--format compact` call on each new tool to inspect its JSON schema and key signals (`regime`, `zscore`, `signal`, `prob`, `price`, etc.).
+2. Design **1–2 concrete `cli_probe` rule specs** (with `interval_seconds >= 300`, `market_hours_only` when US equity/options-specific, `extract_path`, and `trigger_mode: "on_change"` or `"threshold"`).
+3. Validate each proposed spec via `event_rule_test(rule_spec)` (proving `extract_path` resolves cleanly), and present the proposed trigger(s) in your *"What's New"* Telegram report so Alviansyah can confirm (*"oke pasang"*) before calling `event_rule_add`.
+
 ### 6. Sync Hermes Map & Report "What's New"
 1. If `new_mcp_servers` appeared, test its stdio JSON-RPC handshake (`initialize` + `tools/list`) and ask Alviansyah before adding a new `mcp_servers` entry to `~/.hermes/config.yaml` (and restarting `hermes-gateway`).
 2. Update `__HOME__/.hermes/memories/MEMORY.md` and `__HOME__/.hermes/skills/quant/quant-research-playbook/SKILL.md` so `unmapped_tools` stays empty and new skills/commands are routed properly.

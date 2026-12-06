@@ -7,10 +7,11 @@ Run all tools with `~/skills_bot_ai/.venv/bin/python` (100% read-only, `--format
 - **Regimes & Macro**: `tools/spx_regime_cli.py regime|backtest|policy` (`SURE R0..R4`), `tools/credit_spread_cli.py` (`HYG/LQD` CAI 63d tilt, timeout ≥180s), `tools/macro_cli.py`
 - **Oil & Physical Proxies**: `tools/oil_hmm_cli.py regime|optimize|backtest`, `tools/wti_satellite_eye_cli.py scan --with-price`
 - **Intraday, Graph & Lab**: `tools/kalman_orb_cli.py <SYM>`, `tools/cross_asset_graph_cli.py`, `tools/param_lab_cli.py`
-- **Crypto / Yahoo / DB / Cron**: `tools/hyperliquid_cli.py` (keep `xyz:` for HIP-3), `tools/yfinance_cli.py`, `tools/db_cli.py`, `tools/cron_briefing_cli.py`, plus cron watchers (`tools/macro_release_watch.py`, `tools/market_context.py`, `tools/second_order_watch.py`).
-- **Repo Update Auditor**: `__HOME__/.hermes/scripts/skills_repo_diff.py [--fetch|--since REF]` + `skills-repo-maintenance` v2.0 (detects new tools/MCPs/skills/docs/missing deps + triggers OpenViking sync).
-- **Subagent Delegation**: `max_concurrent_children=6`, `max_spawn_depth=2`, `prefix_stagger_seconds=5`, `independent_completions=true` — use `quant-subagent-orchestration` for multi-desk/watchlist sweeps.
-- **Telegram Quick Commands** (no LLM cost): `/macro`, `/spx`, `/oil`, `/levels`, `/ov`, `/quanthealth`, `/repodiff`
+- **Crypto / Yahoo / DB / Cron**: `tools/hyperliquid_cli.py` (keep `xyz:` HIP-3), `tools/yfinance_cli.py`, `tools/db_cli.py`, `tools/cron_briefing_cli.py`, + cron watchers (`macro_release_watch`, `market_context`, `second_order_watch`).
+- **Repo Auditor**: `__HOME__/.hermes/scripts/skills_repo_diff.py` + `skills-repo-maintenance` v2.0 (new tools/MCPs/skills/deps + OpenViking sync).
+- **Realtime Event Engine**: `event_engine` MCP (`event_rule_test/add/list/update/pause/delete`) + `hermes-event-engine.service` (`:8645` -> webhook `:8644`, Tier1=0tok, Tier2/3=15/d cap); see `realtime-event-engine` skill.
+- **Subagents**: `max_concurrent_children=6`, `max_spawn_depth=2`, `prefix_stagger_seconds=5`, `independent_completions=true` (`quant-subagent-orchestration`).
+- **Telegram Quick Cmds** (0 LLM cost): `/macro`, `/spx`, `/oil`, `/levels`, `/ov`, `/quanthealth`, `/repodiff`, `/events`
 
 ## Guardrails & Python Stack
 - No `.env` creation; never fabricate prices/IV/OI/timestamps; respect provenance (`indicative` vs `opra`, `parkinson_daily_range_proxy` vs `realized_30m_intraday_sum_sq`). GEX = call+/put− BSM convention, not observed inventory.
