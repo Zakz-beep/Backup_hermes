@@ -1,0 +1,11 @@
+[Unit]
+Description=ARUNA System Guardian Every 5 Minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=aruna-guardian.service
+
+[Install]
+WantedBy=timers.target

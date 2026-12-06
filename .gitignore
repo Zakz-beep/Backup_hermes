@@ -1,0 +1,41 @@
+# Secrets & credentials (NEVER commit)
+.env
+*.env
+.env.*
+auth.json
+*.key
+*.pem
+*.enc
+*.tgz
+*.tar.gz
+*.zip
+
+# OpenViking sensitive configs & runtime DB
+ov.conf
+ovcli.conf
+ovcli.conf.*
+!ovcli.settings.conf
+!templates/ov.conf.template
+!templates/ovcli.conf.template
+data/
+server.log
+
+# Runtime DBs, state & logs
+*.db
+*.db-*
+*.log
+*.jsonl
+*.pid
+*.sock
+*.lock
+gateway_state.json
+processes.json
+spawn-ledger.json
+channel_directory.json
+
+# Python / caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store

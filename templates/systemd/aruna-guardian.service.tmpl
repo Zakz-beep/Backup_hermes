@@ -1,0 +1,10 @@
+[Unit]
+Description=ARUNA System Guardian Read-Only Monitor
+After=default.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__HOME__/.hermes/guardian
+ExecStart=/usr/bin/python3 __HOME__/.hermes/guardian/monitors/run_and_log.py
+ExecStartPost=/usr/bin/python3 __HOME__/.hermes/guardian/monitors/alert_check.py
+TimeoutStartSec=45

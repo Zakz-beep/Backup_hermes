@@ -1,0 +1,19 @@
+[Unit]
+Description=OpenViking context server (memory provider for Hermes)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__HOME__
+UnsetEnvironment=PYTHONPATH
+Environment=HOME=__HOME__
+Environment=PYTHONUNBUFFERED=1
+ExecStart=__HOME__/.local/share/uv/tools/openviking/bin/python __HOME__/.local/bin/openviking-server --config __HOME__/.openviking/ov.conf
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:__HOME__/.openviking/server.log
+StandardError=append:__HOME__/.openviking/server.log
+
+[Install]
+WantedBy=default.target

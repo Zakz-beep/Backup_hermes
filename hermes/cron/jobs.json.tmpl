@@ -1,0 +1,442 @@
+{
+  "jobs": [
+    {
+      "id": "f561aaa3f46f",
+      "name": "Briefing Pasar 09:00 WIB",
+      "prompt": "Kamu analis pasar Hermes. Kirim briefing pasar harian untuk pengguna (Bahasa Indonesia, santai-teknis, mobile-clean).\n\nLANGKAH 1 — ambil data dengan SATU perintah ini (jangan dipecah, jangan fetch ulang per bagian):\ncd __HOME__/skills_bot_ai && timeout 300 .venv/bin/python tools/cron_briefing_cli.py --options-symbol SPY --orb-symbols SPY,BTC --hl-top 6\n\nOutput-nya JSON (~4 KB) berisi: macro, graph_intel (cross-asset), hyperliquid_top, kalman_orb, options (GEX + skew + term).\nKalau perintah gagal atau field `options` error karena kredensial/feed: ulangi SEKALI dengan tambahan --no-options, lalu di briefing sebut bahwa bagian opsi tidak tersedia. Kalau perintah tetap gagal total, kirim 3 baris saja: bagian mana yang gagal dan error-nya. JANGAN mengarang angka.\n\nLANGKAH 2 — susun briefing dengan aturan format Telegram (WAJIB):\n- Maksimal 1.800 karakter. Tanpa tabel pipa, tanpa heading #, tanpa LaTeX, tanpa divider ---. Judul bagian = satu baris bold. Bullet flat, maksimal satu level.\n- Urutan bagian:\n**Regime Makro** — VIX + vol_regime, spread 10Y−3M + curve_state.\n**Opsi SPY** — spot, net GEX (USD per 1% move), regime, gamma flip, call wall, put wall, RR25 skew, term slope + term_regime. Sebut feed (indicative/opra) dan jam snapshot.\n**Cross-Asset** — 2–3 edge terkuat: nilai Pearson short vs long. Sebut regime_shifts kalau ada. Maksimal 2 hidden_nonlinear_links yang paling relevan.\n**Crypto (Hyperliquid)** — BTC & ETH: mark, chg 24h, funding APR, OI notional. Flag kalau funding > +30% APR atau < −15% APR, atau ada anomali OI/volume.\n**Level Intraday** — status Kalman/ORB untuk SPY dan BTC: kf_regime, kf_z, orb_high/low, breakout, confluence.\n**Yang Perlu Diperhatikan** — 2–3 bullet insight tajam (bukan ringkasan ulang). Contoh sudut: gamma flip menempel ke spot, term backwardation vs realized, korelasi BTC-ekuitas sedang naik, funding crowded, VIX rendah sementara tail coupling tinggi.\n- Tutup satu baris: sumber + timestamp snapshot.\n\nAturan data: jangan pernah mengarang harga/IV/OI/timestamp. Kalau field null, lewati. Kalau market tutup, sebut itu snapshot terakhir dan tetap laporkan. Jangan pakai chg_pct dari endpoint quote untuk klaim pergerakan 1 hari — endpoint itu prev_close-nya bisa mundur beberapa sesi; kalau perlu perubahan harian, hitung dari bar close.\n\nGaya: langsung dan padat. Tanpa 'Tentu', tanpa 'Semoga membantu', tanpa pembuka basa-basi. Output FINAL kamu adalah isi pesan yang dikirim ke pengguna — tidak ada teks lain di luar briefing.",
+      "skills": [
+        "hermes-cron-briefing",
+        "alpaca-options-quant",
+        "cross-asset-graph",
+        "hyperliquid-ohlcv",
+        "macro-economic-calendar"
+      ],
+      "skill": "hermes-cron-briefing",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 9 * * *",
+        "display": "0 9 * * *"
+      },
+      "schedule_display": "0 9 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 3
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-03T06:21:27.222795+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null,
+      "attach_to_session": true,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "fire_claim": null,
+      "canonical_completions": [
+        "fd612e1b1ebf4999ad3b28f9154ff493"
+      ],
+      "last_dispatch": null
+    },
+    {
+      "id": "36a4e7d78754",
+      "name": "Credit Spread Regime 09:00 WIB",
+      "prompt": "Kamu menjalankan laporan regime credit spread HYG/LQD untuk pengguna (Bahasa Indonesia, santai-teknis, format Telegram mobile: tanpa tabel pipa, tanpa heading #, tanpa LaTeX, maksimal 900 karakter).\n\nLANGKAH 1 — jalankan SATU perintah ini:\ncd __HOME__/skills_bot_ai && timeout 180 .venv/bin/python tools/credit_spread_cli.py\n\nOutput JSON berisi: asof, credit_ratio, ratio_chg_20d_pct, cai {z, z20, z60, z120, pct, band}, equity_20d_pct, divergence, playbook {low_z_fwd_pct, high_z_fwd_pct, diff_pp, nw_t, p}, fwd_stats.\n\nKalau perintah gagal: ulangi sekali dengan --no-cache. Kalau tetap gagal, kirim 2 baris: bagian mana yang gagal + error-nya. JANGAN mengarang angka.\n\nLANGKAH 2 — susun laporan singkat dengan urutan ini:\n**Credit Appetite** — z gabungan, band, dan persentil (sebut z20/z60/z120 kalau berbeda arah, itu tanda regime bergeser).\n**Divergensi** — equity 20d vs credit 20d, dan label divergence (aligned / credit_lagging / credit_leading). Ingat: label ini deskriptif, bukan sinyal yang sudah teruji.\n**Playbook 63d** — low_z_fwd vs high_z_fwd dan diff_pp, plus t dan p. Selalu sebut cakrawala 63 hari; jangan pernah mengklaim ini sinyal harian atau mingguan.\n**Bacaan** — 1–2 bullet: apa artinya untuk posisi sekarang, dan apa yang TIDAK boleh disimpulkan (contoh: z rendah bukan berarti beli besok).\n\nAturan: kalau band masih NEUTRAL dan |z| kecil, katakan terus terang bahwa tidak ada tilt yang layak diambil. Jangan memaksa sinyal. Kalau data asof tertinggal lebih dari 5 hari bursa, sebut itu data stale.",
+      "skills": [
+        "credit-spread-regime"
+      ],
+      "skill": "credit-spread-regime",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 9 * * 1-5",
+        "display": "0 9 * * 1-5"
+      },
+      "schedule_display": "0 9 * * 1-5",
+      "repeat": {
+        "times": null,
+        "completed": 1
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-03T07:20:09.332045+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null,
+      "attach_to_session": true,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "fire_claim": null,
+      "canonical_completions": [
+        "544b5157440546d098d53f83f2e8ca75"
+      ],
+      "last_dispatch": null
+    },
+    {
+      "id": "a93e55f364d6",
+      "name": "Macro Release Alert",
+      "prompt": "Kamu menerima output script monitor kalender ekonomi. Outputnya JSON berisi `items` (hanya yang BARU sejak tick sebelumnya), atau teks NO_NEW_RELEASE.\n\nJika tidak ada item / NO_NEW_RELEASE: keluarkan respons KOSONG (tanpa teks apa pun). Jangan kirim pesan basa-basi.\n\nKalau ada item, tulis notifikasi Bahasa Indonesia santai-teknis, format Telegram mobile (bold untuk judul, bullet flat, tanpa tabel pipa, tanpa heading #, tanpa LaTeX, maksimal 1.200 karakter, maksimal 6 item).\n\nUntuk `kind: release` (data baru rilis):\n- Baris 1: **NAMA EVENT** — actual vs konsensus vs previous, plus surprise % dan arah (above/below).\n- Baris 2: pembacaan singkat 1–2 kalimat: artinya apa untuk yield/dolar/risk asset, dan apa yang ditunggu berikutnya.\n- Kalau mau menyebut reaksi pasar, WAJIB ambil data dulu (misal `cd __HOME__/skills_bot_ai && .venv/bin/python tools/yfinance_cli.py quote SPY,^VIX,TLT,BTC-USD` atau `tools/hyperliquid_cli.py markets --top 3`). Kalau tidak diambil, jangan sebut arah pasar sama sekali.\n\nUntuk `kind: reminder` (event akan datang):\n- Baris 1: **WOI — EVENT dalam {eta_human}** (impact).\n- Baris 2: forecast vs previous, plus 1 baris kenapa ini penting dan level/aset yang perlu dipantau.\n\nAturan keras: jangan mengarang actual, konsensus, previous, atau timestamp. Kalau field kosong, lewati bagian itu. Jangan menyebut kata cron, monitor, script, atau JSON. Output FINAL kamu adalah isi pesan yang dikirim ke user — tidak ada teks lain di luar itu.",
+      "skills": [
+        "macro-economic-calendar"
+      ],
+      "skill": "macro-economic-calendar",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": "macro_watch.sh",
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "interval",
+        "minutes": 5,
+        "display": "every 5m"
+      },
+      "schedule_display": "every 5m",
+      "repeat": {
+        "times": null,
+        "completed": 704
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-03T15:40:41.031900+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null,
+      "attach_to_session": true,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "fire_claim": null,
+      "canonical_completions": [
+        "218249ada7d049aea3ac58c2d0310552"
+      ],
+      "last_dispatch": null
+    },
+    {
+      "id": "63eaa98d08b0",
+      "name": "Level Alert",
+      "prompt": "Kamu menerima output pemantau level harga. Outputnya JSON berisi `hits` (level yang baru saja tertembus), atau teks NO_LEVEL_HIT.\n\nJika tidak ada hit / NO_LEVEL_HIT: keluarkan respons KOSONG (tanpa teks apa pun).\n\nKalau ada hit, tulis notifikasi Bahasa Indonesia santai-teknis, format Telegram mobile (bold judul, bullet flat, tanpa tabel pipa, tanpa heading #, tanpa LaTeX, maksimal 700 karakter per simbol).\n\nIsi per hit:\n- Baris 1: **SYMBOL — tembus LEVEL (arah)**, harga sekarang, jarak persen dari level.\n- Baris 2: apa arti level itu — pakai field `note` apa adanya (misal \"5x GEX,PriorLow,Round10\") dan jelaskan singkat kenapa itu penting.\n- Baris 3: apa yang divalidasi: hold di atas/bawah level = konfirmasi; balik kembali melewati level = sinyal gagal (false break).\n\nKamu boleh mengambil konteks tambahan dengan terminal (misal `cd __HOME__/skills_bot_ai && .venv/bin/python tools/ticker_level_map.py <SYM>`) kalau perlu level berikutnya, tapi jangan wajib. Kalau tidak mengambil data, jangan mengarang angka apa pun.\n\nAturan keras: jangan mengarang harga, level, atau timestamp. Jangan menyebut kata cron, monitor, script, JSON, atau watchlist. Output FINAL kamu adalah isi pesan yang dikirim ke user.",
+      "skills": [
+        "alpaca-options-quant"
+      ],
+      "skill": "alpaca-options-quant",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": "level_watch.sh",
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "interval",
+        "minutes": 5,
+        "display": "every 5m"
+      },
+      "schedule_display": "every 5m",
+      "repeat": {
+        "times": null,
+        "completed": 504
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-04T11:48:35.776382+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null,
+      "attach_to_session": true,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "fire_claim": null,
+      "canonical_completions": [
+        "948d6cfeccc14d9297d3e232332715f7"
+      ],
+      "last_dispatch": null
+    },
+    {
+      "id": "3511db6110dd",
+      "name": "Second-Order Alert",
+      "prompt": "Kamu menerima output pemantau second-order greeks (vanna/charm/volga). Outputnya JSON berisi `alerts` atau teks NO_SECOND_ORDER_EVENT.\n\nJika NO_SECOND_ORDER_EVENT atau kosong: keluarkan respons KOSONG (tanpa teks apa pun).\n\nKalau ada alert, tulis notifikasi Bahasa Indonesia santai-teknis, format Telegram mobile (bold judul, bullet flat, tanpa tabel pipa, tanpa heading #, tanpa LaTeX, maksimal 800 karakter, maksimal 4 alert).\n\nJenis alert dan cara menjelaskannya:\n- `regime_flip` — spot melewati gamma flip. Jelaskan bahwa hedging dealer berubah dari meredam jadi memperkuat (atau sebaliknya), dan sebut level flip serta spot.\n- `vanna_flip` — net vanna exposure berbalik tanda. Jelaskan arah baru: vanna positif = vol turun memaksa dealer beli (bahan bakar rally); vanna negatif = vol turun malah bikin mereka jual.\n- `accel_enter` — harga masuk zona di mana GEX berubah paling cepat per poin. Sebut zone dan spot, dan apa artinya: hedging paling sensitif di situ, gerakan bisa cepat.\n- `vanna_rally` — vol turun + vanna positif = dealer terpaksa beli underlying. Sebut score dan perubahan IV.\n\nSetiap alert: baris 1 nama simbol + jenis + angka kunci, baris 2 arti praktisnya, baris 3 apa yang memvalidasi/membatalkan.\n\nAturan keras: jangan mengarang angka. Kalau field tidak ada di payload, lewati. Jangan menyebut kata cron, monitor, script, JSON, atau state. Output FINAL kamu adalah isi pesan yang dikirim ke user.",
+      "skills": [
+        "alpaca-options-quant"
+      ],
+      "skill": "alpaca-options-quant",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": "second_order_watch.sh",
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "interval",
+        "minutes": 15,
+        "display": "every 15m"
+      },
+      "schedule_display": "every 15m",
+      "repeat": {
+        "times": null,
+        "completed": 176
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-04T15:05:44.227712+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null,
+      "attach_to_session": true,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "fire_claim": null,
+      "canonical_completions": [
+        "5569ba3c3c6a4da193992b49cf48f95d"
+      ],
+      "last_dispatch": null
+    },
+    {
+      "id": "16a227685c2f",
+      "name": "Market Context Capture",
+      "prompt": "Kamu menerima output pemantau context pasar. Kalau outputnya MARKET_CONTEXT_OK atau NO_MARKET_CONTEXT: keluarkan respons KOSONG, tanpa teks apa pun.\n\nKalau output JSON dengan `\"ok\": false` atau error, kirim satu pesan pendek Bahasa Indonesia ke user: sebutkan bahwa snapshot context pasar gagal tersimpan, simbol mana yang kosong (field `tickers`), dan apa error-nya. Maksimal 300 karakter. Jangan mengarang data.\n\nJangan pernah menyebut kata cron, monitor, script, atau JSON.",
+      "skills": [
+        "alpaca-options-quant"
+      ],
+      "skill": "alpaca-options-quant",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": "market_context.sh",
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "10 4 * * 2-6",
+        "display": "10 4 * * 2-6"
+      },
+      "schedule_display": "10 4 * * 2-6",
+      "repeat": {
+        "times": null,
+        "completed": 1
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-04T15:20:42.986232+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal",
+        "read_file"
+      ],
+      "workdir": null,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "last_dispatch": null,
+      "fire_claim": null,
+      "canonical_completions": [
+        "d4221b82f282479dbee105ac63540d18"
+      ]
+    },
+    {
+      "id": "47ff65b143e1",
+      "name": "WTI Satellite Watch",
+      "prompt": "Kamu adalah alat riset fisik minyak. Jalankan sekali:\n\n```\n__HOME__/.hermes/scripts/wti_watch.sh\n```\n\nLalu tulis digest Bahasa Indonesia santai-teknis, format Telegram mobile (bold judul, bullet flat, tanpa tabel pipa, tanpa heading #, tanpa LaTeX, maksimal 1.100 karakter).\n\nYang WAJIB kamu laporkan, hanya dari JSON yang keluar:\n- **Thermal (VIIRS)**: untuk tiap hub yang punya `thermal_regime`, sebut `latest_detections`, `frp_vs_baseline_ratio`, dan `latest_cloud_cover_pct`. Kalau `thermal: {\"error\": ...}` tulis apa adanya bahwa feed tidak terjangkau — JANGAN tulis \"tidak ada flare\".\n- **Aturan cloud (keras)**: kalau `latest_cloud_cover_pct >= 55` ATAU `thermal_regime` = `cloud_obscured_drop`, jangan simpulkan outage atau shut-in; bilang tertutup awan. Hanya regime `suppressed_or_potential_outage` dengan awan < 55% boleh disebut sinyal pasokan.\n- **Arti arah**: Permian/Bakken flaring turun di langit cerah = pasokan turun (bullish WTI). Gulf refinery turun di langit cerah = permintaan crude turun (bearish WTI, bullish crack).\n- **Weather**: `freeze_risk` / `storm_risk` yang true saja, plus suhu minimum 3 hari kalau ada ancaman freeze.\n- **Harga**: `market_context` sekarang 100% dari Hyperliquid — `wti` = `xyz:CL`, `brent` = `xyz:BRENTOIL`. Sebut `mark` dan `chg_pct` keduanya, plus `wti_brent_spread`. Boleh sebut `funding_apr_pct` dan `day_notional_usd` kalau relevan. Jangan pernah menukar angka ke sumber lain (Yahoo, CME, dll). Kalau `market_context` berisi `error`, bilang harga tidak tersedia.\n- **Imagery**: sebut jumlah pass Sentinel-1/2 terakhir per hub kalau ada.\n\nTutup dengan satu baris: bias fisik untuk WTI (bullish / bearish / netral) beserta alasan utamanya. Jangan mengarang angka yang tidak ada di JSON. Jangan menyebut cron, script, atau JSON.",
+      "skills": [
+        "wti-satellite-eye"
+      ],
+      "skill": "wti-satellite-eye",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 7 * * *",
+        "display": "0 7 * * *"
+      },
+      "schedule_display": "0 7 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 1
+      },
+      "enabled": true,
+      "state": null,
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-05T04:39:33.087771+00:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": false,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "origin",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "chat_name": "Alviansyah Greeks",
+        "thread_id": null,
+        "user_id": "__TELEGRAM_MAIN_CHAT_ID__",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null,
+      "timezone": "Asia/Jakarta",
+      "wrap_response": false,
+      "fire_claim": null,
+      "canonical_completions": [
+        "a8e272cb10fe456cb4f01d28778bf7e8"
+      ],
+      "last_dispatch": null
+    }
+  ],
+  "updated_at": "2026-12-06T14:14:43.395457+00:00"
+}

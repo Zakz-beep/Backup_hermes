@@ -1,0 +1,26 @@
+{
+  "hermes-multibot": {
+    "catalog": {
+      "name": "hermes-multibot",
+      "pin": "e08ae1e09449a0ba7da2a2987b0ea0563bfb8bc3",
+      "repo": "https://github.com/ivanvanes18/hermes-multibot",
+      "sha": "e08ae1e09449a0ba7da2a2987b0ea0563bfb8bc3",
+      "tier": "community"
+    },
+    "pinned": true,
+    "revision": "e08ae1e09449a0ba7da2a2987b0ea0563bfb8bc3",
+    "source": "https://github.com/ivanvanes18/hermes-multibot#plugin"
+  },
+  "openviking": {
+    "catalog": {
+      "name": "openviking",
+      "pin": "e855796c83f9eb575d9b0f3082926660730f6a63",
+      "repo": "https://github.com/volcengine/OpenViking",
+      "sha": "e855796c83f9eb575d9b0f3082926660730f6a63",
+      "tier": "community"
+    },
+    "pinned": true,
+    "revision": "e855796c83f9eb575d9b0f3082926660730f6a63",
+    "source": "https://github.com/volcengine/OpenViking#examples/hermes-plugin"
+  }
+}

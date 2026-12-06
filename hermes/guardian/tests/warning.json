@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-12-04T10:05:00+00:00",
+  "cpu": {
+    "cores": 2,
+    "load_average_1_5_15": [0.4, 0.3, 0.2]
+  },
+  "memory": {
+    "used_percent": 87
+  },
+  "disk_root": {
+    "used_percent": 74.1
+  },
+  "services": {
+    "hermes_gateway": "active",
+    "openviking": "active"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "storage": {
+    "workspace": "__HOME__/.openviking/data"
+  },
+  "embedding": {
+    "dense": {
+      "provider": "openai",
+      "model": "bge-m3",
+      "dimension": 1024,
+      "api_base": "https://api.nano-gpt.com/api/v1",
+      "api_key": "__NANOGPT_API_KEY__"
+    }
+  },
+  "vlm": {
+    "provider": "openai",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "api_base": "https://api.nano-gpt.com/api/v1",
+    "temperature": 0.0,
+    "max_retries": 2,
+    "api_key": "__NANOGPT_API_KEY__"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 1933,
+    "auth_mode": "api_key",
+    "root_api_key": "__OV_ROOT_API_KEY__"
+  },
+  "gateway": {
+    "enabled": false
+  }
+}
